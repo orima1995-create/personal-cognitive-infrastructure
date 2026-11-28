@@ -57,3 +57,6 @@ python -m unittest discover -s tests -v
 キャンプの装備・近隣利用候補・実体験の記録は [CAMP FIELD NOTES](camp/README.md) に分離しています。
 [GEAR](camp/GEAR.md) / [SPOTS](camp/SPOTS.md) / [TRIPS](camp/TRIPS.md) の3分類で、所有・購入サジェスト、場所の公式ルール、実施結果を扱います。
 このノートはPCI本体の学習ストアや状態遷移には含まれません。
+
+## AI team memory pilot
+[Entry and domain routing](ai-memory/START.md) · [Protocol](ai-memory/PROTOCOL.md) · [Runtime](ai-memory/RUNTIME.md) · [Acceptance tests](ai-memory/PILOT.md). This is separate from the PCI learning store; no real runtime state belongs in this public repository.
