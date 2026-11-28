@@ -6,3 +6,5 @@ Status: pending independent agent verification.
 4. Simulate concurrent edit, reject stale revision; no production mutation needed.
 5. Compare one identical task with full-context baseline versus compact protocol; record transmitted characters and actual token usage only if exposed.
 6. Confirm private write target and access separately, never use public GitHub for personal memory. Return PASS/FAIL/UNKNOWN with evidence; adoption and main integration require explicit review.
+7. Action lifecycle: simulate a completed edit, blocked operation, user correction and no-change read. Verify checkpoint, canonical delta, history pointer, next action and no redundant write; verify persisted revision.
+8. Maintenance: simulate daily changed-record sweep, weekly conflict/deduplication review and monthly source/access audit. Confirm no lost provenance, no public personal data, no duplicate job owner, and accurate missed-run reporting. Verify actual scheduler separately before claiming active.
