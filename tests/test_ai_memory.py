@@ -8,6 +8,8 @@ from pci import ai_memory as m
 
 REV = "a" * 40
 REV2 = "b" * 40
+DIGEST = "c" * 64
+DIGEST2 = "d" * 64
 
 class MemoryTests(unittest.TestCase):
     def setUp(self):
@@ -38,21 +40,29 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(len(m.load(self.path)["tasks"]["T1"]["events"]), 5)
 
     def test_duplicate_and_no_write(self):
-        self.assertEqual(self.run_op(lambda s: m.receive(s, "M1", "T1", "muse", "ASK", 1, REV)), "NEW")
+        self.assertEqual(self.run_op(lambda s: m.receive(s, "M1", "T1", "muse", "ASK", 1, REV, DIGEST)), "NEW")
+        old = self.rev
+        for mid in ("M1",):
+            self.assertEqual(self.run_op(lambda s: m.receive(s, mid, "T1", "muse", "ASK", 1, REV, DIGEST)), "RECONCILE")
+        self.assertEqual(old, self.rev)
+        self.assertEqual(self.run_op(lambda s: m.receive(s, "M2", "T1", "muse", "ASK", 1, REV, DIGEST)), "RECONCILE")
+        self.assertEqual(m.audit(m.load(self.path))["pending_receipts"], ["M1"])
+        self.assertEqual(self.run_op(lambda s: m.processed(s, "M2", "gpt", REV2)), "DONE")
         old = self.rev
         for mid in ("M1", "M2"):
-            self.assertEqual(self.run_op(lambda s: m.receive(s, mid, "T1", "muse", "ASK", 1, REV)), "DUPLICATE")
+            self.assertEqual(self.run_op(lambda s: m.receive(s, mid, "T1", "muse", "ASK", 1, REV, DIGEST)), "DUPLICATE")
         self.assertEqual(old, self.rev)
+        self.assertEqual(m.audit(m.load(self.path))["pending_receipts"], [])
 
     def test_conflict_and_round_limit(self):
-        self.run_op(lambda s: m.receive(s, "M1", "T1", "muse", "ASK", 1, REV))
-        for args in [("M1","T1","muse","RESULT",1,REV), ("M2","T1","muse","ASK",1,REV2), ("M3","T1","muse","ASK",4,REV)]:
+        self.run_op(lambda s: m.receive(s, "M1", "T1", "muse", "ASK", 1, REV, DIGEST))
+        for args in [("M1","T1","muse","RESULT",1,REV,DIGEST), ("M2","T1","muse","ASK",1,REV2,DIGEST), ("M3","T1","muse","ASK",4,REV,DIGEST), ("M4","T1","muse","ASK",1,REV,DIGEST2)]:
             with self.assertRaises(m.LedgerError):
                 self.run_op(lambda s: m.receive(s, *args))
 
     def test_ack_close(self):
         for kind in ("ACK", "CLOSE"):
-            self.assertEqual(self.run_op(lambda s: m.receive(s, kind, "T1", "muse", kind, 1, REV)), "NO_REPLY")
+            self.assertEqual(self.run_op(lambda s: m.receive(s, kind, "T1", "muse", kind, 1, REV, DIGEST)), "NO_REPLY")
 
     def test_failed_delivery_preserves_task(self):
         self.run_op(lambda s: m.delivery(s, "M1", "T1", "QUEUED"))
