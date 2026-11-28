@@ -144,26 +144,46 @@ def transition(state, key, actor, target, rev, action_id):
     return target
 
 
-def receive(state, message_id, key, sender, kind, round_no, rev):
+def receive(state, message_id, key, sender, kind, round_no, rev, digest):
     check_id(message_id); check_id(key); require(sender, ACTORS); require(kind, KINDS); check_rev(rev)
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise LedgerError("SHA256 of exact received payload required")
     if not isinstance(round_no, int) or isinstance(round_no, bool) or not 1 <= round_no <= 3:
         raise LedgerError("round limit exceeded")
     if key not in state["tasks"]:
         raise LedgerError("unknown task; resolve authorized source first")
     slot = f"{key}:{sender}:{round_no}:{kind}"
-    value = {"slot": slot, "rev": rev}
+    value = {"slot": slot, "rev": rev, "digest": digest}
     old = state["receipts"].get(message_id)
     if old is not None:
-        if old["slot"] != slot or old["rev"] != rev:
+        if any(old[k] != v for k, v in value.items()):
             raise LedgerError("message ID conflict")
-        return "DUPLICATE"
-    for previous in state["receipts"].values():
+        return "RECONCILE" if old["state"] == "PENDING" else "DUPLICATE"
+    for mid, previous in list(state["receipts"].items()):
         if previous["slot"] == slot:
-            if previous["rev"] != rev:
+            if any(previous[k] != v for k, v in value.items()):
                 raise LedgerError("logical message conflict; resolve explicitly")
-            return "DUPLICATE"
-    state["receipts"][message_id] = {**value, "at": now()}
-    return "NO_REPLY" if kind in {"ACK", "CLOSE"} else "NEW"
+            state["receipts"][message_id] = {**previous, "alias_of": mid}
+            return "RECONCILE" if previous["state"] == "PENDING" else "DUPLICATE"
+    terminal = kind in {"ACK", "CLOSE"}
+    state["receipts"][message_id] = {**value, "state": "DONE" if terminal else "PENDING", "at": now()}
+    return "NO_REPLY" if terminal else "NEW"
+
+
+def processed(state, message_id, actor, evidence_rev):
+    check_id(message_id); require(actor, ACTORS); check_rev(evidence_rev)
+    receipt = state["receipts"].get(message_id)
+    if not receipt:
+        raise LedgerError("receipt missing")
+    task_id = receipt["slot"].split(":")[0]
+    if state["tasks"][task_id]["owner"] != actor:
+        raise LedgerError("wrong task writer")
+    if receipt["state"] == "DONE":
+        return "NO_CHANGE"
+    for item in state["receipts"].values():
+        if item["slot"] == receipt["slot"]:
+            item.update(state="DONE", processed_at=now(), evidence_rev=evidence_rev)
+    return "DONE"
 
 
 def delivery(state, message_id, key, status):
@@ -193,6 +213,7 @@ def audit(state):
     t = datetime.now(JST)
     return {"revision": fingerprint(state),
             "active": [k for k, v in state["tasks"].items() if v["state"] != "DONE"],
+            "pending_receipts": [k for k, v in state["receipts"].items() if v["state"] == "PENDING" and "alias_of" not in v],
             "failed_or_unknown_delivery": [k for k, v in state["deliveries"].items()
                                             if v["status"] in {"FAILED", "UNKNOWN", "QUEUED"}],
             "due": [k for k, days in CADENCE.items()
@@ -210,7 +231,8 @@ def main(argv=None):
     for name, fields in {
         "task": ["key", "domain", "owner", "rev"],
         "transition": ["key", "actor", "target", "rev", "action_id"],
-        "receive": ["message_id", "key", "sender", "kind", "round_no", "rev"],
+        "receive": ["message_id", "key", "sender", "kind", "round_no", "rev", "digest"],
+        "processed": ["message_id", "actor", "evidence_rev"],
         "delivery": ["message_id", "key", "status"],
         "maintenance": ["cycle", "actor", "rev"],
     }.items():
