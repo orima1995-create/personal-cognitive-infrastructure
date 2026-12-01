@@ -1,6 +1,6 @@
 # TRIPS — 計画・実施・次回改善
 
-更新: 2026-11-29 JST
+更新: 2026-12-01 JST
 [INDEX](README.md) / [GEAR](GEAR.md) / [SPOTS](SPOTS.md)
 
 **最初の屋外焚き火・調理の実施実績はまだ未確認。** 予定と完了を混同しない。実際に行ったら「計画」を「実施記録」に更新。
@@ -58,3 +58,8 @@
 - **追加確認根拠**：Solo Stove小型炉の乾燥枝2–3インチ案 https://device.report/m/9040249e149b5f0fc6e8658c7ca310acdffe6f8376758e077e0d5ab1044b2cd8 ; CAMP HACKの雨続きで湿った枝・落葉をウッドストーブで燃やした使用例 https://camphack.nap-camp.com/2511 ; Solo Stove Liteで表面が湿った枝を使った使用記録（雨天では予備燃料が必要との評価） https://rawearthwild.com/review-solo-stove-lite-wood-burning-stove/ ; Hondaの雨濡れ薪を割って乾いた芯を利用する解説 https://www.honda.co.jp/outdoor/enjoy/201906.html ; Tim Tinkerの実験2–6では湿った太枝で失火の可能性・一度割っても失火、細枝併用や相互放射で改善（別構造の炉） https://timtinker.com/simple-barrel-stoves-searching-for-the-holy-grail-of-an-overnight-ultralight-tent-stove-warmer-by-experimenting-with-coffee-tins/ 。最適寸法・切り込み形状のG01直接実測は未発見。
 
 - **R001-A補正（2026-11-29）**：井桁・交差積みは一般的な焚火台の方法であり、G01での適合・優位性は未確認。標準推奨から除外し、無加工短尺薪の通常投入を基準とする。G01公式は二次燃焼用吸排気設計・塊状燃料対応・側面投入を明記（https://tanaka-bun.jp/product/pyrocube/）。井桁の組立時間・燃料充填効率・投入しやすさ・燃焼比較を検証していないため、実用価値を保証しない。8cm等の寸法も暫定案に留める。今後は一般的な焚火台の手法をG01へ移植する際、冷間適合・炉固有の機構・追加作業対効果を先に評価する。
+
+### R001-B — 事前乾燥を選ぶ場合の鉋による剥皮・火口副産物（2026-12-01／本人発案・未実測）
+- 本人案：採集可能な落枝をホビー鉋で剥皮し、木部削りくずは乾燥・保管して火口、残った枝は薪として事前乾燥。R001の現地で湿潤枝を燃やす研究とは別ルート。鉋は購入未確認。
+- 岐阜県立森林文化アカデミーのサクラ枝2分割・室内5日間比較では剥皮した側が早く乾燥：https://www.forest.ac.jp/academy-archives/wooden_0105/ 。英国Forest Researchは枝の樹皮への傷・部分剥皮・全面剥皮を乾燥促進策とする：https://www.forestresearch.gov.uk/tools-and-resources/fthr/biomass-energy-resources/fuel/woodfuel-production-and-supply/woodfuel-processing/ 。フィンランド森林研究所2010年報告（試験材90cm、加温室25–29℃、RH20–60%）のカバ材試験1は20%到達まで割材11日、全面剥皮14日、幅2cmの帯4本剥皮16日、無加工は遅い。樹種によって差がありマツの軽度剥皮は効きにくい。https://jukuri.luke.fi/server/api/core/bitstreams/f1aa2dae-e505-47df-8bdf-928c9be1d213/content 。数値を短尺枝の所要日数に転用しない。
+- 試験案：同一枝から近い径・長さの未加工・縦方向3–4面部分剥皮・全面剥皮を用意し、加工直後の重量を基準に24h、3日、7日で比較。加工時間、乾燥後の木部削りくずの量・着火性も記録。平面鉋は長く直線的な枝を固定して短尺化前に使い、節・土砂・短い丸枝には無理に使用しない。木部と樹皮を分け、湿った削りくずは薄く広げて十分乾かしてから密閉保管。自然乾燥を優先し、火や暖房器具のそばに置かない。樹種・湿度・乾燥条件次第で効果変動。実際のホビー鉋の適性・燃焼効果未実測。
