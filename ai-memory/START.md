@@ -15,3 +15,5 @@ Do not read all routes. PR #2 is merged history, not an active inbox. Public pro
 A short continuation, arrival, purchase, use report or follow-up image is not a generic chat exemption. Before factual response resolve the existing entity and prior state from its owner, then identify the new delta. Except where a domain mandates fresh reads on every turn (VA), reuse an already fetched relevant excerpt within the same task; otherwise fetch the known path directly. If missing, search prior authorized evidence; if unavailable, disclose that limit. Never report a lookup or write without actual successful tool evidence. No redundant writes or unrelated reads. This is a behavioral contract, not automatic enforcement by ChatGPT. Independent cold-start verification remains required.
 
 For evidence gates, peer review and evaluation see [PROTOCOL](PROTOCOL.md) and [PILOT](PILOT.md). No automatic cross-domain write or disclosure.
+
+Optional pilot overlay (not adopted until reviewed): [WORKFLOWS](WORKFLOWS.md), [EVAL](EVAL.md). Domain boot and existing policy remain authoritative.
