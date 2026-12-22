@@ -19,6 +19,8 @@
 
 Python 3.11+ だけで動き、実行時依存はありません。
 
+以下は合成データ用の例です。実データを扱うときは、利用を許可された Git 作業ツリー外のパスを `--store` に指定し、実データをコミット・共有しないでください。`.gitignore` は既定のファイルを通常の追加対象から外すだけで、追跡済みファイルやコミット履歴は消しません。
+
 ```bash
 python -m pci.cli --store data/pci.json init
 python -m pci.cli --store data/pci.json propose \
