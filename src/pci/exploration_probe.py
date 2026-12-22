@@ -12,9 +12,9 @@ class Probe:
     searched_routes: tuple[str, ...]
     hits: tuple[str, ...]
     previously_known: tuple[str, ...]
-    unresolved_questions: int = 0
-    unverified_entities: int = 0
-    blocked_material_sources: int = 0
+    unresolved_questions: int | None = None
+    unverified_entities: int | None = None
+    blocked_material_sources: int | None = None
     independent_routes_verified: bool = False
     preprobe_snapshot_verified: bool = False
 
@@ -28,6 +28,8 @@ def assess_probe(probe: Probe) -> tuple[str, ...]:
             return ("invalid_or_duplicate_input",)
     counts = (probe.unresolved_questions, probe.unverified_entities,
               probe.blocked_material_sources)
+    if any(n is None for n in counts):
+        return ("unconfirmed_material_counts",)
     if any(type(n) is not int or n < 0 for n in counts):
         return ("invalid_count",)
     if not set(probe.previously_known).issubset(probe.hits):

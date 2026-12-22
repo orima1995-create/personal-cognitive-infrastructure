@@ -47,6 +47,21 @@ class TestVerifiedWorkflow(unittest.TestCase):
     def test_readback_order(self): self.block(self.write(reads=[POST,PRE]))
     def test_fake_commit(self): self.block(self.write(writes=[replace(W,revision="bad")]))
     def test_outside_scope(self): self.block(self.write(writes=[replace(W,path="other")]))
+    def test_non_boolean_confirmation_flags_block(self):
+        for flag in ("resolved", "delta", "authorized", "public_content_checked",
+                     "independent_required", "independent_verified"):
+            with self.subTest(flag=flag):
+                flags = {"independent_required": True, "independent_verified": True}
+                flags[flag] = "false"
+                self.block(self.write(**flags))
+
+    def test_non_boolean_receipts_block(self):
+        for value in ("false", 1):
+            with self.subTest(value=value, receipt="read"):
+                self.block(self.run_gate(reads=[replace(PRE, ok=value)]))
+            with self.subTest(value=value, receipt="write"):
+                self.block(self.write(writes=[replace(W, ok=value)]))
+
     def test_va_mandatory_order(self):
         plan=[(r,p,A) for r,p in ROUTES["va"]]
         reads=[Read(r,p,s,"t",True) for r,p,s in plan]

@@ -4,11 +4,21 @@ from pci.exploration_probe import Probe, assess_probe
 
 P = Probe(("archive", "patents"), tuple(str(i) for i in range(8)),
           tuple(str(i) for i in range(6)),
+          unresolved_questions=0, unverified_entities=0, blocked_material_sources=0,
           independent_routes_verified=True, preprobe_snapshot_verified=True)
 
 class TestExplorationProbe(unittest.TestCase):
     def test_bounded_candidate(self):
         self.assertEqual(assess_probe(P), ())
+    def test_unconfirmed_material_counts_hold(self):
+        unknown = Probe(P.searched_routes, P.hits, P.previously_known,
+                        independent_routes_verified=True, preprobe_snapshot_verified=True)
+        self.assertIn("unconfirmed_material_counts", assess_probe(unknown))
+        for field in ("unresolved_questions", "unverified_entities", "blocked_material_sources"):
+            with self.subTest(field=field):
+                self.assertIn("unconfirmed_material_counts",
+                              assess_probe(replace(P, **{field: None})))
+
     def test_unresolved(self):
         self.assertIn("unsatisfied_questions", assess_probe(replace(P, unresolved_questions=1)))
     def test_entities(self):
